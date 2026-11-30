@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="UTF-8">
 <meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>主愛心理諮商｜預約</title>
 <link rel="icon" href="favicon.png">
@@ -430,7 +430,7 @@ async function load(pre) {
   freshRes();
 }
 /* 「檢查更新」：比對線上最新的頁面版本，順便把預約資料更新到最新 */
-const APP_VER = '20261127-1440';
+const APP_VER = '20261130-1627';
 async function doCheckUpdate() {
   if (acting) return;
   busy(1);
@@ -851,10 +851,12 @@ async function undoDone(id) {
 }
 
 /* ---- 收費（只有工作人員看得到） ---- */
-function priceBadge(b) {
+function priceBadge(b, withTotal) {
   if (!b.price) return '<span class="pr none">未設定收費</span>';
   const i = (D.set.prices || []).indexOf(b.price);
-  return '<span class="pr p' + (i < 0 ? 3 : i % 4) + '">' + esc(b.price) + '</span>';
+  const e = EXTRA30[b.price], d = Number(b.dur);
+  const tot = (withTotal && e && d > 60) ? '・共' + (parseInt(String(b.price).replace(/\D/g, ''), 10) + e * Math.ceil((d - 60) / 30)) : '';   // 預約表上超過 1 小時的直接顯示總額
+  return '<span class="pr p' + (i < 0 ? 3 : i % 4) + '">' + esc(b.price) + tot + '</span>';
 }
 // 超過 1 小時：每多 30 分鐘加收固定金額（只算顯示，不改收費類別）
 const EXTRA30 = { '健保600': 300, '健保1200': 600, '自費1000': 300, '自費1600': 600 };
@@ -923,7 +925,7 @@ function dayCard(d, extra) {
           const leave = b.status === '當日請假';
           if (toMin(b.time) >= a) {
             const tm = (toMin(b.time) % 60 || b.dur !== 60) ? ' <span class="hint">' + rng(b) + '</span>' : '';
-            who += '<div class="who' + (leave ? ' leave' : '') + (canEdit() ? ' tapme' : '') + '"' + (canEdit() ? ' onclick="openDT(\'' + b.id + '\')"' : '') + '><b>' + esc(b.name) + '</b>' + newTag(b) + tm + '<div class="mini">' + contactOf(b) + ' ' + priceBadge(b) + '</div>' + gridNote(b) + '</div>';
+            who += '<div class="who' + (leave ? ' leave' : '') + (canEdit() ? ' tapme' : '') + '"' + (canEdit() ? ' onclick="openDT(\'' + b.id + '\')"' : '') + '><b>' + esc(b.name) + '</b>' + newTag(b) + tm + '<div class="mini">' + contactOf(b) + ' ' + priceBadge(b, true) + '</div>' + gridNote(b) + '</div>';
           } else who += '<div class="who cont">↳ ' + esc(b.name) + '（續到 ' + endOf(b) + '）</div>';
         });
         blk.forEach(x => { who += '<div class="who cont">🔒 諮商師保留 ' + x.time + '～' + m2t(toMin(x.time) + +x.dur) + '</div>'; });
