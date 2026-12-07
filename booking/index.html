@@ -430,7 +430,7 @@ async function load(pre) {
   freshRes();
 }
 /* 「檢查更新」：比對線上最新的頁面版本，順便把預約資料更新到最新 */
-const APP_VER = '20261130-1627';
+const APP_VER = '20261207-1141';
 async function doCheckUpdate() {
   if (acting) return;
   busy(1);
@@ -780,7 +780,7 @@ function drawDT() {
   m.innerHTML = '<div class="sheetbox dtbox"><div style="display:flex;justify-content:space-between;align-items:center"><h3>' + esc(b.name) + newTag(b) + '</h3><button class="dn" onclick="closeDT()">✕ 關閉</button></div>' +
     row('時間', md(b.date) + '（' + wdOf(b.date) + '）' + rng(b) + '（' + durTxt(b.dur) + '）') +
     row('狀態', stLabel(b.status) + (b.status === '待確認' ? '（待確認）' : '')) +
-    row('電話／來源', b.phone ? esc(b.phone) : (b.uid ? 'LINE 預約' : '')) +
+    '<div class="row"><span>電話／來源</span><span style="text-align:right">' + (b.phone ? esc(b.phone) : (b.uid ? 'LINE 預約' : '')) + (canEdit() ? ' <button class="dn" onclick="openBI(\'' + b.id + '\')">修改基本資料</button>' : '') + '</span></div>' +
     '<div class="row"><span>收費</span><span style="text-align:right">' + priceTotal(b) + priceBadge(b) + ' <button class="dn" onclick="pricePick(\'' + b.id + '\')">修改</button></span></div>' +
     row('加收', b.extra ? '<span style="color:#c0392b">' + esc(b.extra) + '</span>' : '') +
     row('臨時取消', isOut(b) ? esc((b.leaveReason || '') + (b.fee ? '　' + b.fee : '')) : '') +
@@ -883,6 +883,26 @@ function drawPP() {
     '<label class="rd"><input type="radio" name="ppsc" ' + (PP.scope === 'always' ? 'checked' : '') + ' onclick="PP.scope=\'always\'"> 這位個案以後都用這個（含之後已約的）</label>' +
     '<label class="rd"><input type="radio" name="ppsc" ' + (PP.scope === 'once' ? 'checked' : '') + ' onclick="PP.scope=\'once\'"> 只改這一次</label>' +
     '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn ghost" style="flex:1" onclick="closePP()">取消</button><button class="btn" style="flex:2" onclick="savePP()">儲存</button></div></div>';
+}
+/* 修改基本資料：姓名、電話（同一位個案的所有預約一起改） */
+let BI = null;
+function openBI(id) {
+  const b = D.books.find(x => x.id === id); if (!b) return;
+  BI = { id, name: b.name || '', phone: b.phone || '' };
+  let m = document.getElementById('bi');
+  if (!m) { m = document.createElement('div'); m.id = 'bi'; m.className = 'mask'; m.style.zIndex = 300; m.onclick = e => { if (e.target === m) closeBI(); }; document.body.appendChild(m); }
+  m.innerHTML = '<div class="sheetbox"><h3>修改基本資料</h3><div class="hint">改完後，這位個案的所有預約和個案清冊會一起更新</div>' +
+    '<label>姓名</label><input class="f" id="bi-n" maxlength="30" value="' + esc(BI.name) + '" oninput="BI.name=this.value">' +
+    '<label>電話（只填數字）</label><input class="f" id="bi-p" inputmode="numeric" maxlength="15" value="' + esc(BI.phone) + '" oninput="BI.phone=this.value">' +
+    '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn ghost" style="flex:1" onclick="closeBI()">取消</button><button class="btn" style="flex:2" onclick="saveBI()">儲存</button></div></div>';
+}
+function closeBI() { const m = document.getElementById('bi'); if (m) m.remove(); BI = null; }
+async function saveBI() {
+  const f = Object.assign({}, BI);
+  if (!String(f.name).trim()) return toast('請填寫姓名');
+  closeBI();
+  const r = await act(() => api('setInfo', f), r => '已更新基本資料' + (r.n > 1 ? '（共 ' + r.n + ' 筆預約）' : ''));
+  if (r) drawDT();
 }
 function closePP() { const m = document.getElementById('pp'); if (m) m.remove(); PP = null; }
 function savePP() {
