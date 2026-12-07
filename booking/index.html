@@ -234,6 +234,7 @@ header.top2{background:var(--main);color:#fff;padding:calc(16px + env(safe-area-
 header.top2 h1{margin:0;font-size:20px;letter-spacing:1px}
 header.top2 p{margin:3px 0 0;font-size:13px;opacity:.9}
 #app{padding:12px;max-width:820px;margin:0 auto}
+#vtag{position:fixed;right:8px;bottom:calc(4px + env(safe-area-inset-bottom));font-size:11px;color:#9a8c80;opacity:.75;z-index:30;pointer-events:none;font-family:Arial,sans-serif;letter-spacing:.3px}
 .toast{white-space:pre-line}
 .loading{text-align:center;color:var(--mute);padding:60px 0}
 .spin{width:30px;height:30px;border:3px solid var(--line);border-top-color:var(--main);border-radius:50%;margin:0 auto 12px;animation:sp .8s linear infinite}
@@ -290,7 +291,7 @@ header.top2 p{font-size:13px;letter-spacing:1px;opacity:.95;position:relative;z-
 <body>
 <header class="top2"><img class="logo" src="logo.png" alt="GodLove"><div><h1 id="title">主愛心理諮商</h1><p id="sub">線上預約</p></div></header>
 <div id="pbar"></div><main id="app"><div class="loading"><div class="spin"></div>載入中…</div></main>
-<div class="toast hide" id="toast"></div><div id="busy"><div class="bx"><i></i><span>處理中，請稍候…</span></div></div>
+<div id="vtag"></div><div class="toast hide" id="toast"></div><div id="busy"><div class="bx"><i></i><span>處理中，請稍候…</span></div></div>
 <script>
 /* ===== 設定：部署前請填好這兩個值 ===== */
 const CONFIG = {
@@ -431,7 +432,8 @@ async function load(pre) {
   freshRes();
 }
 /* 「檢查更新」：比對線上最新的頁面版本，順便把預約資料更新到最新 */
-const APP_VER = '20261207-1149';
+const APP_VER = '20261207-1153';
+{ const vt = document.getElementById('vtag'); if (vt) vt.textContent = 'v' + APP_VER; }   // 右下角顯示版本編號，方便確認有沒有更新到最新
 async function doCheckUpdate() {
   if (acting) return;
   busy(1);
