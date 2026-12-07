@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preload" href="huninn-sub-v1.woff2" as="font" type="font/woff2" crossorigin>
 <style>@font-face{font-family:"Huninn";src:url(huninn-sub-v1.woff2) format("woff2");font-display:swap}</style>
+<style>/* 碧字在部分 Windows 上粗體會出現空格，這個字改用微軟雅黑的字形 */@font-face{font-family:"NF";font-weight:400;src:local("Microsoft YaHei"),local("MicrosoftYaHei");unicode-range:U+78A7}@font-face{font-family:"NF";font-weight:700;src:local("Microsoft YaHei Bold"),local("MicrosoftYaHei-Bold");unicode-range:U+78A7}</style>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js" charset="utf-8"></script>
 <style>
 
@@ -252,14 +253,14 @@ button.ld::after{content:'';position:absolute;left:50%;top:50%;width:14px;height
 .who.tapme.tap,.ptap.tap,label.tap{transform:none!important;background:rgba(207,77,102,.14)!important;border-radius:6px}
 .who.tapme{transition:background .15s}
 /* 圓體字型檔只收了常用字，個案姓名、備註等會變動的文字改用系統字型，避免兩種字型混在一起字距跑掉 */
-.who,.who b,.ptap,.dtbox h3,.dtbox .row span:last-child,.bk .info,.mini,input,textarea,select,option{font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+.who,.who b,.ptap,.dtbox h3,.dtbox .row span:last-child,.bk .info,.mini,input,textarea,select,option{font-family:"NF","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
 .rip{position:fixed;z-index:120;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(207,77,102,.35);pointer-events:none;animation:rip .45s ease-out forwards}
 @keyframes rip{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
 
 
 /* ===== 美化：粉圓字體、柔和暖色、診所 LOGO ===== */
 :root{--bg:#fff;--card:#fff;--ink:#4a3f3a;--mute:#9a8c80;--line:#f4dde0;--main:#ee7388;--main-d:#cf4d66;--soft:#fff0f2;--warn:#e0604f;--gold:#e8a93b;--heart:#e5584a}
-body{font-family:"Huninn","jf-openhuninn","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;line-height:1.6}
+body{font-family:"NF","Huninn","jf-openhuninn","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;line-height:1.6}
 b,strong,h1,h2,h3,button,th{font-synthesis:weight}
 header.top2{display:flex;align-items:center;gap:16px;background:#e0707f;padding:calc(18px + env(safe-area-inset-top)) 20px 22px;border-radius:0 0 28px 28px;box-shadow:0 4px 14px rgba(224,112,127,.28);position:relative;overflow:hidden}
 header.top2::after{content:"";position:absolute;right:-26px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.13)}
@@ -430,7 +431,7 @@ async function load(pre) {
   freshRes();
 }
 /* 「檢查更新」：比對線上最新的頁面版本，順便把預約資料更新到最新 */
-const APP_VER = '20261207-1148';
+const APP_VER = '20261207-1149';
 async function doCheckUpdate() {
   if (acting) return;
   busy(1);
