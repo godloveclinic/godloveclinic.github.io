@@ -432,7 +432,7 @@ async function load(pre) {
   freshRes();
 }
 /* 「檢查更新」：比對線上最新的頁面版本，順便把預約資料更新到最新 */
-const APP_VER = '20261209-1647';
+const APP_VER = '20261209-1659';
 { const vt = document.getElementById('vtag'); if (vt) vt.textContent = 'v' + APP_VER; }   // 右下角顯示版本編號，方便確認有沒有更新到最新
 async function doCheckUpdate() {
   if (acting) return;
@@ -1161,6 +1161,7 @@ function qaPeople() {
   });
   return Object.keys(m).map(k => m[k]).sort((a, b) => String(a.name).localeCompare(String(b.name), 'zh-Hant'));
 }
+const qaCan = (d, s, dur) => ['ok', 'closed'].includes(staffState(d, s, dur));   // 快速預約：沒開放也可以排（會提醒），撞到或已過去不行
 function openQA(d, start) { QA = { d, start, base: start, dur: 60, mode: 'old', pick: '', name: '', phone: '', price: '', opd: false, old: false, nw: false, free: false }; drawQA(); }
 function qaFlag(k, v) { QA[k] = v; if (k !== 'nw') QA.price = priceFix(QA.price, QA.opd || QA.old); drawQA(); }
 function closeQA() { QA = null; const m = document.getElementById('qa'); if (m) m.remove(); }
@@ -1179,12 +1180,13 @@ function drawQA() {
   if (!m) { m = document.createElement('div'); m.id = 'qa'; m.className = 'mask'; m.onclick = e => { if (e.target === m) closeQA(); }; document.body.appendChild(m); }
   const q = QA, top = m.querySelector('.sheetbox') ? m.querySelector('.sheetbox').scrollTop : 0;
   const durs = []; for (let x = 60; x <= Math.max(120, D.set.maxDur); x += 30) durs.push(x);
-  if (staffState(q.d, q.start, q.dur) !== 'ok') q.dur = 60;
+  if (!qaCan(q.d, q.start, q.dur)) q.dur = 60;
   const ppl = qaPeople();
   let h = '<div class="sheetbox dtbox"><div style="display:flex;justify-content:space-between;align-items:center"><h3>快速預約</h3><button class="dn" onclick="closeQA()">✕ 關閉</button></div>' +
     '<div class="summary">' + md(q.d) + '（週' + wdOf(q.d) + '）' + m2t(q.start) + '～' + m2t(q.start + q.dur) + '（' + durTxt(q.dur) + '）</div>' +
-    '<label>開始時間</label><div class="durs">' + [q.base, q.base + 30].map(m => '<button class="' + (q.start === m ? 'on' : '') + '" ' + (m === q.base || staffState(q.d, m, 60) === 'ok' ? '' : 'disabled') + ' onclick="QA.start=' + m + ';drawQA()">' + m2t(m) + '</button>').join('') + '</div>' +
-    '<label>預約多久</label><div class="durs">' + durs.map(x => '<button class="' + (q.dur === x ? 'on' : '') + '" ' + (staffState(q.d, q.start, x) === 'ok' ? '' : 'disabled') + ' onclick="QA.dur=' + x + ';drawQA()">' + durTxt(x) + '</button>').join('') + '</div>' +
+    (staffState(q.d, q.start, q.dur) === 'closed' ? '<p class="hint" style="margin-top:6px;color:#a1452f">⚠ 這段時間有部分沒有開放，確定諮商師可以才排，系統會通知諮商師。</p>' : '') +
+    '<label>開始時間</label><div class="durs">' + [q.base, q.base + 30].map(m => '<button class="' + (q.start === m ? 'on' : '') + '" ' + (m === q.base || qaCan(q.d, m, 60) ? '' : 'disabled') + ' onclick="QA.start=' + m + ';drawQA()">' + m2t(m) + '</button>').join('') + '</div>' +
+    '<label>預約多久</label><div class="durs">' + durs.map(x => '<button class="' + (q.dur === x ? 'on' : '') + '" ' + (qaCan(q.d, q.start, x) ? '' : 'disabled') + ' onclick="QA.dur=' + x + ';drawQA()">' + durTxt(x) + '</button>').join('') + '</div>' +
     '<label>個案</label><div class="seg"><button class="' + (q.mode === 'old' ? 'on' : '') + '" onclick="QA.mode=\'old\';drawQA()">舊案</button><button class="' + (q.mode === 'new' ? 'on' : '') + '" onclick="QA.mode=\'new\';QA.pick=\'\';QA.name=\'\';QA.phone=\'\';QA.price=\'\';QA.opd=false;QA.old=false;QA.nw=false;QA.free=false;drawQA()">新個案</button></div>';
   if (q.mode === 'old') {
     h += '<select class="f" onchange="qaPick(this.value)"><option value="">請選擇個案</option>' + ppl.map((o, i) => '<option value="' + i + '"' + (String(q.pick) === String(i) ? ' selected' : '') + '>' + esc(o.name) + (o.phone ? '　' + esc(o.phone) : '') + '</option>').join('') + '</select>';
@@ -1204,7 +1206,7 @@ async function qaSave() {
   const o = q.mode === 'old' ? qaPeople()[q.pick] : null;
   const flags = q.mode === 'new' || q.free;
   const f = { date: q.d, start: q.start, dur: q.dur, uid: o ? o.uid : '', name: String(q.name).trim(), phone: q.phone || '', price: q.price || '', note: joinNote(flags ? flagNote(q.opd, q.old) : '', q.nw) };
-  const r = await act(() => deskAddApi(f, flags && q.opd && !q.old), r => [r.clash ? '⚠ 這個時段和其他預約重疊了，請再確認！' : '', r.viaLine ? '已新增，並用 LINE 通知個案' : '已新增（這位個案沒有 LINE，請另外通知）'].filter(Boolean).join('\n'));
+  const r = await act(() => deskAddApi(f, flags && q.opd && !q.old), r => [r.clash ? '⚠ 這個時段和其他預約重疊了，請再確認！' : '', r.closed ? '⚠ 這段時間沒有開放，請確認諮商師可以' : '', r.viaLine ? '已新增，並用 LINE 通知個案' : '已新增（這位個案沒有 LINE，請另外通知）'].filter(Boolean).join('\n'));
   if (r) closeQA();
 }
 
